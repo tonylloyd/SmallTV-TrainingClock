@@ -6,7 +6,7 @@ esphome compile TrainingClock-OperatingSystem.yaml
 cp .esphome/build/smalltv-wake-clock/.pioenvs/smalltv-wake-clock/firmware.bin "./SmallTV-Clock-firmware-2-OS_${VER}.bin"
 cp .esphome/build/smalltv-wake-clock/.pioenvs/smalltv-wake-clock/firmware.bin ./latestrelease/firmware.bin
 
-cat << EOF > manifest.json
+cat << EOF > ./latestrelease/manifest.json
 {
   "name": "SmallTV Wake Clock",
   "version": "${VER}",
