@@ -1,5 +1,5 @@
 substitutions:
-  fw_version: "v1.1.0"
+  fw_version: "v1.1.1"
 
 esphome:
   name: smalltv-wake-clock
@@ -46,10 +46,21 @@ update:
     id: ota_updater
     name: "Firmware Update"
     source: https://raw.githubusercontent.com/tonylloyd/SmallTV-TrainingClock/main/latestversion/manifest.json
-    update_interval: 6h
+    update_interval: never
     on_update_available:
       then:
         - update.perform: ota_updater
+
+interval:
+  - interval: 6h
+    startup_delay: 30s
+    then:
+      - if:
+          condition:
+            switch.is_on: auto_update
+          then:
+            - component.update: ota_updater
+
 
 web_server:
   port: 80
@@ -306,6 +317,11 @@ switch:
     restore_mode: RESTORE_DEFAULT_OFF
     on_turn_on: {then: [component.update: smalltv_display]}
     on_turn_off: {then: [component.update: smalltv_display]}
+  - platform: template
+    id: auto_update
+    name: "Auto Update GitHub"
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
 
 select:
   - platform: template

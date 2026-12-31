@@ -15,7 +15,7 @@ class CustomUIHandler : public AsyncWebHandler {
 public:
   bool canHandle(AsyncWebServerRequest *req) const override {
     String u = req->url();
-    return u == "/" || u == "/api/state" || u == "/api/set" || u == "/api/reboot" || u == "/api/reset";
+    return u == "/" || u == "/api/state" || u == "/api/set" || u == "/api/reboot" || u == "/api/reset" || u == "/api/check_update";
   }
 
   void handleRequest(AsyncWebServerRequest *req) override {
@@ -31,6 +31,14 @@ public:
       ESP.restart();
       return;
     }
+
+    if (u == "/api/check_update") {
+      id(ota_updater).update();
+      req->send(200, "text/plain", "Checking GitHub...");
+      return;
+    }
+
+
     if (u == "/api/reset") {
       if (!LittleFS.begin()) { LittleFS.format(); LittleFS.begin(); }
       LittleFS.remove("/name.txt");
@@ -59,6 +67,8 @@ public:
       id(show_day).turn_on();
       id(show_bar).turn_on();
       id(lights_out).turn_off();
+      id(auto_update).turn_on();
+
 
       setTimeStr(id(mon_wake), "07:00"); setTimeStr(id(mon_bed), "19:30");
       setTimeStr(id(tue_wake), "07:00"); setTimeStr(id(tue_bed), "19:30");
@@ -88,6 +98,7 @@ public:
       j += "\"show_day\":" + String(id(show_day).state ? "true" : "false") + ",";
       j += "\"show_bar\":" + String(id(show_bar).state ? "true" : "false") + ",";
       j += "\"lights_out\":" + String(id(lights_out).state ? "true" : "false") + ",";
+      j += "\"auto_update\":" + String(id(auto_update).state ? "true" : "false") + ",";
       j += "\"device_label\":\"" + String(id(device_label).state.c_str()) + "\",";
       j += "\"sleep_text\":\"" + String(id(sleep_text).state.c_str()) + "\",";
       j += "\"play_text\":\"" + String(id(play_text).state.c_str()) + "\",";
@@ -142,6 +153,7 @@ public:
       else if (k == "show_day") { if (v == "1") id(show_day).turn_on(); else id(show_day).turn_off(); }
       else if (k == "show_bar") { if (v == "1") id(show_bar).turn_on(); else id(show_bar).turn_off(); }
       else if (k == "lights_out") { if (v == "1") id(lights_out).turn_on(); else id(lights_out).turn_off(); }
+      else if (k == "auto_update") { if (v == "1") id(auto_update).turn_on(); else id(auto_update).turn_off(); }
       else if (k == "monday_wake") setTimeStr(id(mon_wake), v);
       else if (k == "monday_bed") setTimeStr(id(mon_bed), v);
       else if (k == "tuesday_wake") setTimeStr(id(tue_wake), v);

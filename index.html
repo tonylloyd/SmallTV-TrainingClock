@@ -149,15 +149,22 @@
 
   <div class="card">
     <h2>System &amp; Firmware</h2>
+    <div class="row"><span>Auto-Update from GitHub</span>
+      <input type="checkbox" id="auto_update" onchange="send('auto_update',this.checked?'1':'0')">
+    </div>
+    <div class="row">
+      <button type="button" style="width:100%" onclick="checkUpd()">Check GitHub for Update Now</button>
+    </div>
     <form method="POST" action="/update" enctype="multipart/form-data" class="row">
       <input type="file" name="update" accept=".bin" required style="max-width:240px">
       <button type="submit">Upload .bin</button>
     </form>
     <div class="row" style="margin-top:12px;margin-bottom:0">
       <button type="button" class="btn-copy" style="flex:1" onclick="sysCmd('reboot','Reboot the clock now?')">Reboot Clock</button>
-      <button type="button" style="flex:1;background:#dc2626" onclick="sysCmd('reset','Reset ALL settings to factory defaults and reboot?')">Reset to Default</button>
+      <button type="button" class="btn-copy" style="flex:1;background:#dc2626" onclick="sysCmd('reset','Reset ALL settings to factory defaults and reboot?')">Reset to Factory Default</button>
     </div>
   </div>
+
 
   <footer>Wake Clock <span id="fw_ver"></span> by <a href="http://gmpublicity.co.uk" target="_blank">GMPublicity</a> - Copyright 2026 - All rights reserved</footer>
 </div>
@@ -189,7 +196,7 @@ function copyPrev(i){
   send(c+'_wake',w);send(c+'_bed',b);
 }
 const textIds=['device_label','force_override','quiet_playtime','holiday_wake','holiday_bed','sleep_text','play_text','awake_text','sleep_colour','quiet_play_colour','awake_colour','sleep_brightness','quiet_play_brightness','awake_brightness','timezone','manual_time'];
-const boolIds=['holiday_mode','manual_dst','manual_time_override','use_12h','show_day','show_bar','lights_out'];
+const boolIds=['holiday_mode','manual_dst','manual_time_override','use_12h','show_day','show_bar','lights_out','auto_update'];
 
 async function saveAll(){
   note('Saving all settings...');
@@ -205,6 +212,11 @@ async function sysCmd(act,msg){
   note(act==='reset'?'Resetting to defaults...':'Rebooting clock...');
   await fetch('/api/'+act,{method:'POST'});
   setTimeout(()=>location.reload(),8000);
+}
+
+async function checkUpd(){
+  note('Checking GitHub for updates (clock will reboot if newer)...');
+  await fetch('/api/check_update',{method:'POST'});
 }
 
 function exportCfg(){
