@@ -14,7 +14,7 @@ cat << EOF > ./latestrelease/manifest.json
     {
       "chipFamily": "ESP8266",
       "parts": [
-        { "path": "http://raw.githubusercontent.com/tonylloyd/SmallTV-TrainingClock/main/latestrelease/firmware.bin", "offset": 0 }
+        { "path": "https://raw.githubusercontent.com/tonylloyd/SmallTV-TrainingClock/main/latestrelease/firmware.bin", "offset": 0 }
       ]
     }
   ]
