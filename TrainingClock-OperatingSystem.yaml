@@ -5,8 +5,13 @@ esphome:
   name: smalltv-wake-clock
   friendly_name: SmallTV Wake Clock
   name_add_mac_suffix: true
+  project:
+    name: "gmpublicity.smalltv-wake-clock"
+    version: "${fw_version}"
+
   platformio_options:
     board_build.ldscript: eagle.flash.4m1m.ld
+    
   includes:
     - fs_include.h
     - custom_ui.h
