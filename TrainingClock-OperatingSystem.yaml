@@ -1,5 +1,5 @@
 substitutions:
-  fw_version: "v1.1.1"
+  fw_version: "v1.1.2"
 
 esphome:
   name: smalltv-wake-clock
@@ -11,7 +11,7 @@ esphome:
 
   platformio_options:
     board_build.ldscript: eagle.flash.4m1m.ld
-    
+
   includes:
     - fs_include.h
     - custom_ui.h
