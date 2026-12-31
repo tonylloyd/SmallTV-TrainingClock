@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmallTV Wake Clock</title>
+<style>
+  body{font-family:system-ui,-apple-system,sans-serif;background:#111827;color:#f3f4f6;margin:0;padding:16px}
+  .wrap{max-width:480px;margin:0 auto}
+  h1{font-size:1.4rem;text-align:center;margin:0 0 8px}
+  #live-banner{background:#1e3a8a;color:#dbeafe;text-align:center;padding:16px 12px;border-radius:12px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:background .3s,color .3s}
+  #lb-ico{font-size:3.0rem;line-height:1.1;margin-bottom:4px}
+  #lb-txt{font-size:1.1rem;font-weight:700;margin-bottom:2px}
+  #lb-time{font-size:2.1rem;font-weight:800;letter-spacing:1px}
+  #lb-day{font-size:.92rem;font-weight:600;opacity:.9;margin-top:2px}
+
+  .card{background:#1f2937;border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+  h2{font-size:1rem;margin:0 0 10px;color:#93c5fd;border-bottom:1px solid #374151;padding-bottom:6px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .day-lbl{font-weight:600;min-width:85px}
+  .times{display:flex;gap:8px;align-items:center}
+  input[type="time"],input[type="text"],select,input[type="number"]{background:#111827;color:#fff;border:1px solid #4b5563;border-radius:6px;padding:6px 8px;font-size:.95rem}
+  input[type="number"]{width:64px;text-align:center}
+  input[type="text"]{width:180px}
+  input[type="color"]{border:none;width:40px;height:34px;background:none;cursor:pointer}
+  input[type="checkbox"]{width:22px;height:22px}
+  button{background:#2563eb;color:#fff;border:none;border-radius:6px;padding:7px 12px;font-size:.88rem;cursor:pointer;font-weight:600}
+  button:active{opacity:.8}
+  .btn-copy{background:#374151;padding:6px 10px;font-size:.82rem}
+  .btn-save{width:100%;padding:12px;font-size:1rem;background:#16a34a;margin-bottom:12px}
+  #status-bar{text-align:center;font-size:.88rem;color:#34d399;min-height:20px;margin-bottom:8px}
+  footer{text-align:center;font-size:.82rem;color:#9ca3af;margin:18px 0 8px}
+  footer a{color:#60a5fa;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="page-title">SmallTV Wake Clock</h1>
+  <div id="live-banner">
+    <div id="lb-ico">⏰</div>
+    <div id="lb-txt">Connecting to clock...</div>
+    <div id="lb-time">--:--</div>
+    <div id="lb-day"></div>
+  </div>
+  <div id="status-bar">Loading saved settings...</div>
+
+  <div class="card">
+    <h2>Device &amp; Display Options</h2>
+    <div class="row"><span>Clock / Child Name</span>
+      <input type="text" id="device_label" maxlength="24" placeholder="e.g. Christina's Clock" onchange="send('device_label',this.value)">
+    </div>
+    <div class="row"><span>Force State Override</span>
+      <select id="force_override" onchange="send('force_override',this.value)">
+        <option>Auto</option><option>Force Sleep</option><option>Force Quiet Play</option><option>Force Awake</option>
+      </select>
+    </div>
+    <div class="row"><span>Quiet Playtime</span>
+      <select id="quiet_playtime" onchange="send('quiet_playtime',this.value)">
+        <option>0 mins (Off)</option><option>15 mins</option><option>30 mins</option><option>45 mins</option>
+        <option>60 mins</option><option>75 mins</option><option>90 mins</option><option>105 mins</option><option>120 mins</option>
+      </select>
+    </div>
+    <div class="row"><span>Use 12-Hour Clock (AM/PM)</span>
+      <input type="checkbox" id="use_12h" onchange="send('use_12h',this.checked?'1':'0')">
+    </div>
+    <div class="row"><span>Show Day of Week</span>
+      <input type="checkbox" id="show_day" onchange="send('show_day',this.checked?'1':'0')">
+    </div>
+    <div class="row"><span>Show Quiet Play Bar</span>
+      <input type="checkbox" id="show_bar" onchange="send('show_bar',this.checked?'1':'0')">
+    </div>
+    <div class="row"><span>Midnight Lights Out (0% Glow)</span>
+      <input type="checkbox" id="lights_out" onchange="send('lights_out',this.checked?'1':'0')">
+    </div>
+  </div>
+
+  <div class="card" id="days-card">
+    <h2>Daily Schedule (Wake / Bed)</h2>
+  </div>
+
+  <div class="card">
+    <h2>Holiday Mode</h2>
+    <div class="row"><span>Holiday Mode Active</span>
+      <input type="checkbox" id="holiday_mode" onchange="send('holiday_mode',this.checked?'1':'0')">
+    </div>
+    <div class="row"><span class="day-lbl">Holiday</span>
+      <div class="times">
+        <input type="time" id="holiday_wake" onchange="send('holiday_wake',this.value)">
+        <input type="time" id="holiday_bed" onchange="send('holiday_bed',this.value)">
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Colours, Text &amp; Brightness</h2>
+    <div class="row"><span>Sleep (Bed)</span>
+      <div class="times">
+        <input type="text" id="sleep_text" maxlength="18" style="width:115px" onchange="send('sleep_text',this.value)">
+        <input type="color" id="sleep_colour" onchange="send('sleep_colour',this.value)">
+        <input type="number" id="sleep_brightness" min="0" max="100" onchange="send('sleep_brightness',this.value)">%
+      </div>
+    </div>
+    <div class="row"><span>Quiet Play (Teddy)</span>
+      <div class="times">
+        <input type="text" id="play_text" maxlength="18" style="width:115px" onchange="send('play_text',this.value)">
+        <input type="color" id="quiet_play_colour" onchange="send('quiet_play_colour',this.value)">
+        <input type="number" id="quiet_play_brightness" min="0" max="100" onchange="send('quiet_play_brightness',this.value)">%
+      </div>
+    </div>
+    <div class="row"><span>Awake (Smiley)</span>
+      <div class="times">
+        <input type="text" id="awake_text" maxlength="18" style="width:115px" onchange="send('awake_text',this.value)">
+        <input type="color" id="awake_colour" onchange="send('awake_colour',this.value)">
+        <input type="number" id="awake_brightness" min="0" max="100" onchange="send('awake_brightness',this.value)">%
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Clock &amp; Timezone</h2>
+    <div class="row"><span>Timezone</span>
+      <select id="timezone" onchange="send('timezone',this.value)">
+        <option>Europe/London</option><option>UTC</option><option>Europe/Paris</option>
+        <option>America/New_York</option><option>America/Chicago</option><option>America/Denver</option>
+        <option>America/Los_Angeles</option><option>Australia/Sydney</option>
+      </select>
+    </div>
+    <div class="row"><span>+1 Hr Summertime (DST)</span>
+      <input type="checkbox" id="manual_dst" onchange="send('manual_dst',this.checked?'1':'0')">
+    </div>
+    <div class="row"><span>Override NTP Time</span>
+      <input type="checkbox" id="manual_time_override" onchange="send('manual_time_override',this.checked?'1':'0')">
+    </div>
+    <div class="row"><span>Manual Time (24h)</span>
+      <input type="time" id="manual_time" onchange="send('manual_time',this.value)">
+    </div>
+  </div>
+
+  <button type="button" class="btn-save" onclick="saveAll()">Save &amp; Apply All Settings</button>
+
+  <div class="card">
+    <h2>Backup &amp; Clone Settings</h2>
+    <div class="row">
+      <button type="button" class="btn-copy" onclick="exportCfg()">Export Settings (.json)</button>
+      <label class="btn-copy" style="padding:6px 10px;border-radius:6px;cursor:pointer;font-weight:600">
+        Import Settings (.json)<input type="file" accept=".json" style="display:none" onchange="importCfg(this)">
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>System &amp; Firmware</h2>
+    <form method="POST" action="/update" enctype="multipart/form-data" class="row">
+      <input type="file" name="update" accept=".bin" required style="max-width:240px">
+      <button type="submit">Upload .bin</button>
+    </form>
+    <div class="row" style="margin-top:12px;margin-bottom:0">
+      <button type="button" class="btn-copy" style="flex:1" onclick="sysCmd('reboot','Reboot the clock now?')">Reboot Clock</button>
+      <button type="button" style="flex:1;background:#dc2626" onclick="sysCmd('reset','Reset ALL settings to factory defaults and reboot?')">Reset to Default</button>
+    </div>
+  </div>
+
+  <footer>Wake Clock <span id="fw_ver"></span> by <a href="http://gmpublicity.co.uk" target="_blank">GMPublicity</a> - Copyright 2026 - All rights reserved</footer>
+</div>
+
+<script>
+const days=[['monday','Monday'],['tuesday','Tuesday'],['wednesday','Wednesday'],['thursday','Thursday'],['friday','Friday'],['saturday','Saturday'],['sunday','Sunday']];
+const dc=document.getElementById('days-card');
+days.forEach((d,i)=>{
+  const r=document.createElement('div');r.className='row';
+  r.innerHTML=`<span class="day-lbl">${d[1]}</span><div class="times">
+    <input type="time" id="${d[0]}_wake" onchange="send('${d[0]}_wake',this.value)">
+    <input type="time" id="${d[0]}_bed" onchange="send('${d[0]}_bed',this.value)">
+    ${i>0?`<button type="button" class="btn-copy" onclick="copyPrev(${i})">Copy</button>`:`<span style="width:48px"></span>`}
+  </div>`;
+  dc.appendChild(r);
+});
+
+const sb=document.getElementById('status-bar');
+const note=t=>{sb.textContent=t;clearTimeout(window._nt);window._nt=setTimeout(()=>sb.textContent='',3000);};
+async function send(k,v){
+  if(k==='device_label'){document.getElementById('page-title').textContent=v||'SmallTV Wake Clock';document.title=v||'SmallTV Wake Clock';}
+  const r=await fetch(`/api/set?k=${encodeURIComponent(k)}&v=${encodeURIComponent(v)}`,{method:'POST'});
+  if(r.ok){note('Saved & updated clock!');refreshBanner();}else{note('Error saving: '+r.status);}
+}
+function copyPrev(i){
+  const p=days[i-1][0],c=days[i][0];
+  const w=document.getElementById(p+'_wake').value,b=document.getElementById(p+'_bed').value;
+  document.getElementById(c+'_wake').value=w;document.getElementById(c+'_bed').value=b;
+  send(c+'_wake',w);send(c+'_bed',b);
+}
+const textIds=['device_label','force_override','quiet_playtime','holiday_wake','holiday_bed','sleep_text','play_text','awake_text','sleep_colour','quiet_play_colour','awake_colour','sleep_brightness','quiet_play_brightness','awake_brightness','timezone','manual_time'];
+const boolIds=['holiday_mode','manual_dst','manual_time_override','use_12h','show_day','show_bar','lights_out'];
+
+async function saveAll(){
+  note('Saving all settings...');
+  const ids=[...textIds];
+  for(const d of days){ids.push(d[0]+'_wake',d[0]+'_bed');}
+  for(const k of ids){await send(k,document.getElementById(k).value);}
+  for(const k of boolIds){await send(k,document.getElementById(k).checked?'1':'0');}
+  note('All settings saved!');
+}
+
+async function sysCmd(act,msg){
+  if(!confirm(msg))return;
+  note(act==='reset'?'Resetting to defaults...':'Rebooting clock...');
+  await fetch('/api/'+act,{method:'POST'});
+  setTimeout(()=>location.reload(),8000);
+}
+
+function exportCfg(){
+  const cfg={};
+  for(const k of [...textIds,...days.flatMap(d=>[d[0]+'_wake',d[0]+'_bed'])])cfg[k]=document.getElementById(k).value;
+  for(const k of boolIds)cfg[k]=document.getElementById(k).checked;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}));
+  a.download='wake-clock-backup.json';a.click();
+}
+function importCfg(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=async e=>{
+    try{
+      const cfg=JSON.parse(e.target.result);
+      for(const [k,v] of Object.entries(cfg)){
+        const el=document.getElementById(k);if(!el)continue;
+        if(el.type==='checkbox')el.checked=!!v;else el.value=v;
+      }
+      await saveAll();
+    }catch(err){note('Invalid JSON file');}
+  };
+  r.readAsText(f);
+}
+function applyBanner(j){
+  const b=document.getElementById('live-banner');
+  if(!j.live_status)return;
+  const icons=['🛏️','🧸','😊'];
+  document.getElementById('lb-ico').textContent=icons[j.live_state]||'⏰';
+  const parts=j.live_status.split('|');
+  document.getElementById('lb-txt').textContent=parts[0]||'';
+  document.getElementById('lb-time').textContent=parts[1]||'';
+  document.getElementById('lb-day').textContent=parts[2]||'';
+  if(j.live_bg){
+    b.style.background=j.live_bg;
+    const rgb=parseInt(j.live_bg.slice(1),16);
+    const luma=0.299*((rgb>>16)&255)+0.587*((rgb>>8)&255)+0.114*(rgb&255);
+    b.style.color=luma>155?'#111827':'#ffffff';
+  }
+}
+
+async function refreshBanner(){
+  try{
+    const j=await(await fetch('/api/state')).json();
+    applyBanner(j);
+  }catch(e){}
+}
+async function load(){
+  try{
+    const j=await(await fetch('/api/state')).json();
+    for(const [k,v] of Object.entries(j)){
+      const el=document.getElementById(k);
+      if(!el)continue;
+      if(el.type==='checkbox')el.checked=(v==='1'||v===true);
+      else el.value=v;
+    }
+    if(j.device_label){document.getElementById('page-title').textContent=j.device_label;document.title=j.device_label;}
+    if(j.fw_ver){document.getElementById('fw_ver').textContent=j.fw_ver;}
+    applyBanner(j);
+    sb.textContent='';
+  }catch(e){sb.textContent='Failed to load state';}
+}
+load();setInterval(refreshBanner,15000);
+</script>
+</body>
+</html>
