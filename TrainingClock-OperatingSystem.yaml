@@ -1,5 +1,5 @@
 substitutions:
-  fw_version: "v1.1.2"
+  fw_version: "v1.2.0"
 
 esphome:
   name: smalltv-wake-clock
@@ -538,10 +538,13 @@ display:
         cur_mins = now.hour * 60 + now.minute;
       } else {
         it.fill(id(col_black));
-        it.printf(120, 102, id(font_label), id(col_white), TextAlign::CENTER, "%s", id(device_label).state.c_str());
-        it.printf(120, 138, id(font_label), id(col_white), TextAlign::CENTER, "Syncing Time...");
+        it.printf(120, 76, id(font_label), id(col_white), TextAlign::CENTER, "%s", id(device_label).state.c_str());
+        it.printf(120, 108, id(font_label), id(col_white), TextAlign::CENTER, "Syncing Time...");
+        it.printf(120, 140, id(font_small), id(col_white), TextAlign::CENTER, "${fw_version}");
+        it.printf(120, 200, id(font_small), id(col_white), TextAlign::CENTER, "Powered by GMPublicity");
         return;
       }
+
 
 
       if (id(manual_dst).state) {

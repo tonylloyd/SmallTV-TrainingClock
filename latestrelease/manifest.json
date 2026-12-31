@@ -1,6 +1,6 @@
 {
   "name": "SmallTV Wake Clock",
-  "version": "v1.1.2",
+  "version": "v1.2.0",
   "builds": [
     {
       "chipFamily": "ESP8266",
