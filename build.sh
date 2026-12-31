@@ -4,7 +4,7 @@ VER=$(python3 -c 'import re; print(re.search(r"fw_version:\s*\"([^\"]+)\"", open
 python3 make_ui.py
 esphome compile TrainingClock-OperatingSystem.yaml
 cp .esphome/build/smalltv-wake-clock/.pioenvs/smalltv-wake-clock/firmware.bin "./SmallTV-Clock-firmware-2-OS_${VER}.bin"
-cp .esphome/build/smalltv-wake-clock/.pioenvs/smalltv-wake-clock/firmware.bin ./firmware.bin
+cp .esphome/build/smalltv-wake-clock/.pioenvs/smalltv-wake-clock/firmware.bin ./latestrelease/firmware.bin
 
 cat << EOF > manifest.json
 {
@@ -14,7 +14,7 @@ cat << EOF > manifest.json
     {
       "chipFamily": "ESP8266",
       "parts": [
-        { "path": "https://raw.githubusercontent.com/tonylloyd/SmallTV-TrainingClock/main/firmware.bin", "offset": 0 }
+        { "path": "https://raw.githubusercontent.com/tonylloyd/SmallTV-TrainingClock/main/latestversion/firmware.bin", "offset": 0 }
       ]
     }
   ]
@@ -22,4 +22,4 @@ cat << EOF > manifest.json
 EOF
 echo "Built version ${VER} and updated manifest.json!"
 
-git add -A && git commit -m "Release firmware update" && git push
+git add -A && git commit -m "${VER} Release firmware update" && git push

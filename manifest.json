@@ -5,7 +5,7 @@
     {
       "chipFamily": "ESP8266",
       "parts": [
-        { "path": "https://raw.githubusercontent.com/tonylloyd/SmallTV-TrainingClock/main/firmware.bin", "offset": 0 }
+        { "path": "https://raw.githubusercontent.com/tonylloyd/SmallTV-TrainingClock/main/latestversion/firmware.bin", "offset": 0 }
       ]
     }
   ]

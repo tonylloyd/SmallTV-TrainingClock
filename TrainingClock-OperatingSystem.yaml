@@ -45,7 +45,7 @@ update:
   - platform: http_request
     id: ota_updater
     name: "Firmware Update"
-    source: https://raw.githubusercontent.com/tonylloyd/SmallTV-TrainingClock/main/manifest.json
+    source: https://raw.githubusercontent.com/tonylloyd/SmallTV-TrainingClock/main/latestversion/manifest.json
     update_interval: 6h
     on_update_available:
       then:
