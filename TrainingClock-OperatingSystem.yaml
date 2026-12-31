@@ -50,7 +50,7 @@ update:
   - platform: http_request
     id: ota_updater
     name: "Firmware Update"
-    source: https://raw.githubusercontent.com/tonylloyd/SmallTV-TrainingClock/main/latestversion/manifest.json
+    source: http://raw.githubusercontent.com/tonylloyd/SmallTV-TrainingClock/main/latestversion/manifest.json
     update_interval: never
     on_update_available:
       then:
@@ -73,6 +73,8 @@ web_server:
 
 http_request:
   verify_ssl: false
+  timeout: 60s
+
 
 globals:
   - id: manual_base_mins
