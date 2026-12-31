@@ -1,5 +1,5 @@
 substitutions:
-  fw_version: "v1.2.0"
+  fw_version: "v1.3.0"
 
 esphome:
   name: smalltv-wake-clock
